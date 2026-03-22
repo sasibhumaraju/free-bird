@@ -1,0 +1,116 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flappy Bird</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" charset="utf-8"></script>
+</head>
+<body>
+  <div class="game-wrapper">
+    <div class="border-left"></div>
+    <div class="border-top"></div>
+    <div class="game-container">
+      <div class="sky">
+        <div class="bird"></div>
+      </div>
+      <div class="ground"></div>
+      <div class="start-game" style="display: none;">
+        <div class="play-button">▶ Play</div>
+      </div>
+    </div>
+    <div class="border-right"></div>
+  </div>
+</body>
+</html> -->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Flappy Bird</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="game-wrapper">
+  <div class="game-container">
+
+    <div class="sky">
+      <div class="bird"></div>
+    </div>
+
+    <div class="ground"></div>
+
+    <div class="score"></div>
+    <div class="game-over-screen hidden">
+      <button class="replay-btn">Replay</button>
+    </div>
+
+  </div>
+  
+  <div id="leaderboard" class="overlay hidden">
+    <h2>Leaderboard</h2>
+    <ul id="leaderboard-list">
+      <li>Player1 - 100</li>
+      <li>Player2 - 80</li>
+    </ul>
+    <button onclick="closeOverlay()">Close</button>
+  </div>
+
+  
+  <div id="topPlayers" class="overlay hidden">
+    <h2>Top Players</h2>
+    <div class="images">
+      <img src="player1.png" />
+      <img src="player2.png" />
+    </div>
+    <button onclick="closeOverlay()">Close</button>
+  </div>
+
+  <!-- <div class="bottom-nav">
+    <button onclick="openLeaderboard()">🏆</button>
+    <button onclick="openTopPlayers()">⭐</button>
+  </div> -->
+
+  <div class="bottom-nav">
+  <button onclick="openLeaderboard()">
+    <span>🏆</span>
+    Leaderboard
+  </button>
+
+  <button onclick="openTopPlayers()">
+    <span>⭐</span>
+    Hunger Killers
+  </button>
+</div>
+</div>
+
+
+
+
+<script src="app.js"></script>
+
+<script type="module">
+  // Import the functions you need from the SDKs you need
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+  // TODO: Add SDKs for Firebase products that you want to use
+  // https://firebase.google.com/docs/web/setup#available-libraries
+
+  // Your web app's Firebase configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyA38_s92M8mDZfHYhmRfy6y0PdddUDqSBs",
+    authDomain: "free-bird-98.firebaseapp.com",
+    projectId: "free-bird-98",
+    storageBucket: "free-bird-98.firebasestorage.app",
+    messagingSenderId: "814580771458",
+    appId: "1:814580771458:web:8dda765418fdd21f1ea29b"
+  };
+
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+</script>
+</body>
+</html>
