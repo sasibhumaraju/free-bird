@@ -1,3 +1,70 @@
+class WebAudioManager {
+  constructor() {
+    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    this.buffers = {};
+    this.activeMusic = null;
+    this.musicGain = this.ctx.createGain(); // for volume control
+    this.musicGain.connect(this.ctx.destination);
+  }
+
+  async load(name, url) {
+    const res = await fetch(url);
+    const arrayBuffer = await res.arrayBuffer();
+    this.buffers[name] = await this.ctx.decodeAudioData(arrayBuffer);
+  }
+
+  play(name) {
+    const buffer = this.buffers[name];
+    if (!buffer) return;
+
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(this.ctx.destination);
+    source.start(0);
+  }
+
+  // 🎵 BGM function
+  playMusic(name, loop = true) {
+    const buffer = this.buffers[name];
+    if (!buffer) return;
+
+    // Stop previous music if playing
+    if (this.activeMusic) {
+      this.activeMusic.stop();
+    }
+
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = loop;
+
+    source.connect(this.musicGain);
+    source.start(0);
+
+    this.activeMusic = source;
+  }
+
+  stopMusic() {
+    if (this.activeMusic) {
+      this.activeMusic.stop();
+      this.activeMusic = null;
+    }
+  }
+
+  setMusicVolume(value) {
+    this.musicGain.gain.value = value; // 0 to 1
+  }
+}
+
+const audioManager = new WebAudioManager();
+
+// Load game sounds
+audioManager.load("jump", "sounds/audio_wing.ogg", 0.5);
+audioManager.load("hit", "sounds/audio_hit.ogg", 0.6);
+audioManager.load("score", "sounds/audio_point.ogg", 0.7);
+audioManager.load("die", "sounds/audio_die.ogg", 0.3);
+audioManager.load("bgm", "sounds/bg.mp3");
+
+
 document.addEventListener('DOMContentLoaded', () => {
 
   const bird = document.querySelector('.bird')
@@ -6,6 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const replayBtn = document.querySelector('.replay-btn')
   const gameOverScreen = document.querySelector('.game-over-screen')
   const scoreElement = document.querySelector('.score');
+  const replyButton = document.querySelector('.replay-btn');
 
   let birdLeft = 220
   let birdBottom = 100
@@ -16,48 +84,73 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let gameTimerId;
   let obstacleTimerId;
-  function startGameLoop() {
-    isGameOver = false
+   function handleInput(e) {
+      if (e.target.closest('.bottom-nav') || 
+          e.target.closest('.replay-btn') || 
+          e.target.closest('.overlay')) {
+        return;
+      }
+     // Only prevent if touching game area
+      if (e.target.closest('.game-container')) {
+        e.preventDefault();
+      }
 
-    // reset bird position
-    birdBottom = 100
-    birdLeft = 220
+      jump();
+    }
 
-    bird.style.bottom = birdBottom + 'px'
-    bird.style.left = birdLeft + 'px'
+  // gameDisplay.addEventListener('touchstart', handleInput); 
+  gameDisplay.addEventListener('pointerdown', handleInput);
 
-     gameOverScreen.classList.add('hidden')
-    document.addEventListener('keyup', control)
-  
-    gameTimerId = setInterval(startGame, 20)
-    generateObstacle()
-  }
-  startGameLoop()
+    gameOverScreen.classList.remove('hidden')
+
+    function startGameLoop() {
+      isGameOver = false
+
+      audioManager.playMusic("bgm");
+      // reset bird position
+      birdBottom = 100
+      birdLeft = 220
+
+      bird.style.bottom = birdBottom + 'px'
+      bird.style.left = birdLeft + 'px'
+
+      gameOverScreen.classList.add('hidden')
+
+      document.addEventListener('keyup', control);
+
+    
+      gameTimerId = setInterval(startGame, 20)
+      generateObstacle()
+    }
+
+  // startGameLoop()
   // gravity movement
-  function startGame() {
+  function startGame() {  
     birdBottom -= gravity
     bird.style.bottom = birdBottom + 'px'
     bird.style.left = birdLeft + 'px'
-  }
+  } 
 
   // starts game
   // let gameTimerId = setInterval(startGame, 20)
 
   // keyboard control
-  function control(e) {
-    if (e.keyCode === 32) {
+  function control(e) { 
+    if (e.keyCode === 32) { 
       jump()
-    }
-  }
+    } 
+  } 
 
   // document.addEventListener('keyup', control)
 
   // jump function
-  function jump() {
-    if (birdBottom < 500) {
-      birdBottom += 50
-      bird.style.bottom = birdBottom + 'px'
-    }
+  function jump() { 
+    if (isGameOver) return; 
+    audioManager.play("jump");  
+    if (birdBottom < 500) { 
+      birdBottom += 50  
+      bird.style.bottom = birdBottom + 'px' 
+    } 
   }
 
   // obstacle generator
@@ -113,8 +206,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if(!hasScored && obstacleLeft + 60 < birdLeft ) {
           hasScored = true;
           score++;
-          scoreElement.textContent = "P: "+score;
-          scoreElement.style.backgroundColor = '#000000';
+          audioManager.play("score");
+          scoreElement.textContent = "P "+score;
+          // scoreElement.style.backgroundColor = '#000000';
           console.log(score)
         }
 
@@ -147,34 +241,26 @@ document.addEventListener('DOMContentLoaded', () => {
   // game over function
   function gameOver() {
 
+    audioManager.stopMusic();
+    audioManager.play("hit");
+    audioManager.play("die");
     isGameOver = true
     clearInterval(gameTimerId)
     clearTimeout(obstacleTimerId)
+  
     document.removeEventListener('keyup', control)
+
     gameOverScreen.classList.remove('hidden')
 
-    const gameOverText = document.createElement('h1')
-    gameOverText.innerHTML = 'Game Over'
-    gameOverText.style.position = 'absolute'
-    gameOverText.style.top = '200px'
-    gameOverText.style.left = '130px'
-    gameOverText.style.color = 'red'
-
-    const gameOverImage = document.createElement('img')
-    gameOverImage.src = 'GameOver.png'   
-    gameOverImage.style.width = '190px'
-    gameOverImage.style.display = 'block'
-    gameOverImage.style.margin = '300px auto'
-    gameOverImage.style.position = 'absolute'
-    gameOverImage.style.zIndex = '10'  
-    gameOverImage.style.left = '180px'
-    // gameDisplay.appendChild(gameOverImage)
+    replyButton.textContent = "Replay"
+    updateScore(score);
+    score = 0;
 
     console.log('Game Over')
   }
 
   function resetGame() {
-
+    scoreElement.textContent = "P "+score;
     document.querySelectorAll('.obstacle').forEach(el => el.remove())
     document.querySelectorAll('.topObstacle').forEach(el => el.remove())
 
@@ -189,6 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 function openLeaderboard() {
+  getLeaderboardWithUser()
   document.getElementById("leaderboard").classList.remove("hidden");
 }
 
@@ -202,148 +289,3 @@ function closeOverlay() {
 }
 
 
-
-
-// =========
-
-// document.addEventListener('DOMContentLoaded', () => {
-
-//   const bird = document.querySelector('.bird')
-//   bird.style.left = '220px'
-//   bird.style.bottom = '100px'
-//   const gameDisplay = document.querySelector('.game-container')
-//   const startScreen = document.querySelector('.start-screen')
-//   const gameOverScreen = document.querySelector('.game-over-screen')
-//   const startBtn = document.querySelector('.start-btn')
-//   const replayBtn = document.querySelector('.replay-btn')
-
-//   let birdLeft = 220
-//   let birdBottom = 100
-//   let gravity = 2
-//   let isGameOver = true
-//   let gap = 430
-//   let gameTimerId
-
-//   // START GAME
-//   function startGame() {
-//     isGameOver = false
-//     startScreen.classList.add('hidden')
-//     gameOverScreen.classList.add('hidden')
-
-//     birdBottom = 100
-//     birdLeft = 220
-
-//     bird.style.left = birdLeft + 'px'
-//     bird.style.bottom = birdBottom + 'px'
-
-//     document.addEventListener('keyup', control)
-
-//     gameTimerId = setInterval(() => {
-//       birdBottom -= gravity
-//       bird.style.bottom = birdBottom + 'px'
-//     }, 20)
-
-//     generateObstacle()
-//   }
-
-//   // CONTROL
-//   function control(e) {
-//     if (e.keyCode === 32) {
-//       jump()
-//     }
-//   }
-
-//   function jump() {
-//     if (birdBottom < 500) {
-//       birdBottom += 50
-//       bird.style.bottom = birdBottom + 'px'
-//     }
-//   }
-
-//   // OBSTACLES
-//   function generateObstacle() {
-
-//     if (isGameOver) return
-
-//     let obstacleLeft = 500
-//     let randomHeight = Math.max(Math.random() * 150 - 40, 0)
-//     let obstacleBottom = randomHeight
-
-//     const obstacle = document.createElement('div')
-//     const topObstacle = document.createElement('div')
-
-//     obstacle.classList.add('obstacle')
-//     topObstacle.classList.add('topObstacle')
-
-//     gameDisplay.appendChild(obstacle)
-//     gameDisplay.appendChild(topObstacle)
-
-//     obstacle.style.left = obstacleLeft + 'px'
-//     topObstacle.style.left = obstacleLeft + 'px'
-
-//     obstacle.style.bottom = obstacleBottom + 'px'
-//     topObstacle.style.bottom = obstacleBottom + gap + 'px'
-
-//     function moveObstacle() {
-
-//       if (isGameOver) {
-//         clearInterval(timerId)
-//         return
-//       }
-
-//       obstacleLeft -= 2
-
-//       obstacle.style.left = obstacleLeft + 'px'
-//       topObstacle.style.left = obstacleLeft + 'px'
-
-//       if (obstacleLeft < -60) {
-//         clearInterval(timerId)
-//         obstacle.remove()
-//         topObstacle.remove()
-//       }
-
-//       // COLLISION
-//       if (
-//         obstacleLeft > 200 &&
-//         obstacleLeft < 280 &&
-//         birdLeft === 220 &&
-//         (
-//           birdBottom < obstacleBottom + 153 ||
-//           birdBottom > obstacleBottom + gap - 200
-//         ) ||
-//         birdBottom <= 0
-//       ) {
-//         gameOver()
-//         clearInterval(timerId)
-//       }
-//     }
-
-//     let timerId = setInterval(moveObstacle, 20)
-
-//     setTimeout(generateObstacle, 2500)
-//   }
-
-//   // GAME OVER
-//   function gameOver() {
-//     isGameOver = true
-
-//     clearInterval(gameTimerId)
-//     document.removeEventListener('keyup', control)
-
-//     gameOverScreen.classList.remove('hidden')
-//   }
-
-//   // RESET GAME
-//   function resetGame() {
-
-//     document.querySelectorAll('.obstacle').forEach(el => el.remove())
-//     document.querySelectorAll('.topObstacle').forEach(el => el.remove())
-
-//     startGame()
-//   }
-
-//   // BUTTON EVENTS
-//   startBtn.addEventListener('click', startGame)
-//   replayBtn.addEventListener('click', resetGame)
-
-// })

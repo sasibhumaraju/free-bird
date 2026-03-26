@@ -1,40 +1,26 @@
-<!-- <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Flappy Bird</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" charset="utf-8"></script>
-</head>
-<body>
-  <div class="game-wrapper">
-    <div class="border-left"></div>
-    <div class="border-top"></div>
-    <div class="game-container">
-      <div class="sky">
-        <div class="bird"></div>
-      </div>
-      <div class="ground"></div>
-      <div class="start-game" style="display: none;">
-        <div class="play-button">▶ Play</div>
-      </div>
-    </div>
-    <div class="border-right"></div>
-  </div>
-</body>
-</html> -->
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <title>Flappy Bird</title>
   <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Google -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
+<div class="tag">made by  @sasibhumaraju </div>
+<!-- ✅ LOGIN SECTION -->
 
+
+<!-- ✅ USER SECTION -->
+<!-- <div id="userSection" style="display:none;">
+  <p id="user"></p>
+  <button onclick="logout()">Logout</button>
+</div> -->
+
+<!-- ✅ YOUR ORIGINAL GAME CODE (UNCHANGED) -->
 <div class="game-wrapper">
   <div class="game-container">
 
@@ -45,61 +31,93 @@
     <div class="ground"></div>
 
     <div class="score"></div>
+
     <div class="game-over-screen hidden">
-      <button class="replay-btn">Replay</button>
+      <button class="replay-btn">Play</button>
     </div>
+
+    <!--  -->
+    <div id="loginSection" class="login-overlay" >
+        <!-- Hidden Google button -->
+      <div style="display:none;">
+        <div id="g_id_onload"
+            data-client_id="534344917414-ds92jg7f1j1e2lmisn90861rtqtc9l6i.apps.googleusercontent.com"
+            data-callback="handleCredentialResponse">
+        </div>
+      </div>
+
+      <!-- 🎮 Custom Game Button -->
+
+      <div class="gg-button">
+        <div  class="g_id_signin"
+              data-type="standard"
+              data-size="large"
+              data-theme="outline"
+              data-text="sign_in_with"
+              data-shape="rectangular">
+        </div>
+      </div>
+    </div>
+
+    <!--  -->
 
   </div>
   
-  <div id="leaderboard" class="overlay hidden">
-    <h2>Leaderboard</h2>
-    <ul id="leaderboard-list">
-      <li>Player1 - 100</li>
-      <li>Player2 - 80</li>
-    </ul>
-    <button onclick="closeOverlay()">Close</button>
-  </div>
-
-  
-  <div id="topPlayers" class="overlay hidden">
-    <h2>Top Players</h2>
-    <div class="images">
-      <img src="player1.png" />
-      <img src="player2.png" />
-    </div>
-    <button onclick="closeOverlay()">Close</button>
-  </div>
-
-  <!-- <div class="bottom-nav">
-    <button onclick="openLeaderboard()">🏆</button>
-    <button onclick="openTopPlayers()">⭐</button>
+    
+  <!-- <div id="leaderboard" class="overlay hidden">
+    <h2><img src="assets/crown.png" style="filter: invert();"> Leaderboard</h2>
+    <ul id="leaderboard-list" class="leaderboard-list"></ul>
+    <button onclick="closeOverlay()" class="close-btn">Close</button>
   </div> -->
 
+  <div id="leaderboard" class="overlay hidden">
+  
+  <div class="leaderboard-header">
+    <h2>🏆 Leaderboard</h2>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+
+  <ul id="leaderboard-list" class="leaderboard-list"></ul>
+
+  <button onclick="closeOverlay()" class="close-btn">Close</button>
+</div>
+
+  <div id="topPlayers" class="overlay hidden">
+    <h2>Note</h2>
+    <div class="images" style="width: 300px; margin-bottom: 20px;">
+      <code >
+        Players who top leader board will be presented with some social activity on their name with picture and description here, this happens for every Bi-Weekly.
+      </code>
+      <!-- <img src="player1.png" />
+      <img src="player2.png" /> -->
+    </div>
+    <button onclick="closeOverlay()">Close</button>
+  </div>
+
   <div class="bottom-nav">
-  <button onclick="openLeaderboard()">
-    <span>🏆</span>
-    Leaderboard
-  </button>
+    <button onclick="openLeaderboard()">
+      <span style="color: white; filter: invert();"><img src="assets/crown.png"></span>
+      Leaderboard
+    </button>
 
-  <button onclick="openTopPlayers()">
-    <span>⭐</span>
-    Hunger Killers
-  </button>
+    <button onclick="openTopPlayers()">
+      <span style="color: white; filter: invert();"><img src="assets/hand-fist.png"></span>
+      Hunger Killers
+    </button>
+  </div>
 </div>
-</div>
 
-
-
-
+<!-- YOUR GAME SCRIPT -->
 <script src="app.js"></script>
 
+<!-- FIREBASE (UNCHANGED) -->
 <script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
+  // import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
+  // import { getFirestore, collection, setDoc, addDoc, getDocs, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-  // Your web app's Firebase configuration
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, collection,query, setDoc, orderBy, limit, addDoc,getDocs, getDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
   const firebaseConfig = {
     apiKey: "AIzaSyA38_s92M8mDZfHYhmRfy6y0PdddUDqSBs",
     authDomain: "free-bird-98.firebaseapp.com",
@@ -109,8 +127,199 @@
     appId: "1:814580771458:web:8dda765418fdd21f1ea29b"
   };
 
-  // Initialize Firebase
   const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // ✅ Get Top 10 Leaderboard
+  window.getLeaderboardWithUser = async function () {
+  try {
+    const savedUser = JSON.parse(localStorage.getItem("user"));
+    if (!savedUser) return;
+
+    const userId = savedUser.email;
+
+    // 🏆 Top 10
+    const q = query(
+      collection(db, "leader-board"),
+      orderBy("score", "desc"),
+      limit(10)
+    );
+
+    const querySnapshot = await getDocs(q);
+
+    const leaderboard = [];
+    querySnapshot.forEach((doc) => {
+      leaderboard.push({
+        id: doc.id,
+        ...doc.data()
+      });
+    });
+
+    // 👤 Current User
+    const userDoc = await getDoc(doc(db, "leader-board", userId));
+
+    let currentUserData = null;
+    if (userDoc.exists()) {
+      currentUserData = {
+        id: userDoc.id,
+        ...userDoc.data()
+      };
+    }
+
+    displayLeaderboard(leaderboard, currentUserData);
+
+  } catch (error) {
+    console.error("❌ Error:", error);
+  }
+};
+
+  // ✅ Display in your HTML list
+ function displayLeaderboard(data, currentUser) {
+      const list = document.getElementById("leaderboard-list");
+      list.innerHTML = "";
+
+      data.forEach((player, index) => {
+        const li = document.createElement("li");
+
+        let medal = "";
+        if (index === 0) medal = "🥇";
+        else if (index === 1) medal = "🥈";
+        else if (index === 2) medal = "🥉";
+
+        li.innerHTML = `
+          <span>${medal} ${index + 1}. ${player.name}</span>
+          <span>${player.score}</span>
+        `;
+
+        // 🔥 Highlight current user if in top 10
+        if (currentUser && player.id === currentUser.id) {
+          li.style.border = "2px solid red";
+        }
+
+        list.appendChild(li);
+      });
+
+      // 👇 Add "You" section
+      if (currentUser) {
+        const divider = document.createElement("hr");
+        divider.style.margin = "10px 0";
+        list.appendChild(divider);
+
+        const li = document.createElement("li");
+        li.style.background = "#2ed573";
+        li.style.color = "white";
+
+        li.innerHTML = `
+          <span>🏂 You (${currentUser.name})</span>
+          <span>${currentUser.score}</span>
+        `;
+
+        list.appendChild(li);
+      }
+    }
+
+  getLeaderboardWithUser()
+
+   window.updateScore = async function (newScore) {
+     const savedUser = localStorage.getItem("user");
+     if(savedUser==null){
+       return
+     }
+
+     console.log("user: ", JSON.parse(savedUser));
+     const user1= JSON.parse(savedUser)
+    const userId = user1.email; // 👈 your custom ID
+
+    const docRef = doc(db, "leader-board", userId);
+    const docSnap = await getDoc(docRef);
+    
+    console.log("db data: ",docSnap.data());
+
+    const userData = {
+      name: user1.name,
+      score: docSnap.data().score + newScore
+    };
+
+    try {
+      await setDoc(doc(db, "leader-board", userId), userData);
+      console.log("Document written with ID:", userId);
+    } catch (e) {
+      console.error("Error adding document:", e);
+    }
+  };
+
+  
+
+
 </script>
+
+<!-- ✅ GOOGLE LOGIN LOGIC -->
+<script>
+function logout() {
+  // if (!confirm("Are you sure you want to logout?")) return;
+
+  localStorage.removeItem("user");
+  // document.getElementById("leaderboard").classList.add("hidden");
+  closeOverlay();
+  showLogin();
+}
+
+// 🔥 On load → check saved user
+window.onload = function () {
+    const savedUser = localStorage.getItem("user");
+
+    if (savedUser) {
+        showUser(JSON.parse(savedUser));
+    } else {
+        showLogin();
+    }
+};
+
+// 🔥 Google login callback
+function handleCredentialResponse(response) {
+    const data = parseJwt(response.credential);
+
+    console.log("User:", data);
+
+    // Save user
+    localStorage.setItem("user", JSON.stringify(data));
+
+    showUser(data);
+}
+
+// 🔥 Show user UI
+function showUser(user) {
+    document.getElementById("loginSection").style.display = "none";
+    document.getElementById("userSection").style.display = "block";
+
+    document.getElementById("user").innerHTML =
+        `Welcome: ${user.name} <br> Email: ${user.email}`;
+}
+
+// 🔥 Show login UI
+function showLogin() {
+    document.getElementById("loginSection").style.display = "block";
+    document.getElementById("userSection").style.display = "none";
+}
+
+// 🔥 Logout
+// function logout() {
+//     localStorage.removeItem("user");
+//     showLogin();
+// }
+
+// 🔥 Decode JWT
+function parseJwt(token) {
+    let base64Url = token.split('.')[1];
+    let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    let jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
+
+    return JSON.parse(jsonPayload);
+}
+
+</script>
+
 </body>
 </html>
